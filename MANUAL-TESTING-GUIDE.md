@@ -168,10 +168,76 @@ check by hand. The automated test does exactly these steps.
   9. Pagination: Next goes to page 2, First goes back to page 1 (skips if there
      is only one page).
   10. Refresh — Accounts stays open and you remain signed in.
+  11. List layout: the Home link + Accounts heading and a numeric Total badge;
+      refresh keeps the same Total. A row shows the avatar, email box, Created
+      By, a date such as "October 16, 2026", and an Active/Disabled badge. An
+      account with no email shows "-". The header and row checkboxes exist.
+  12. Search: searching an email finds nothing in this build (only business
+      names are searched); then search a name, UPPERCASE and lowercase, spaces
+      around the text, `%`, `'`, `<script>` and 300+ characters. The page must
+      not crash or alert, and Total must update. Refresh after a search and note
+      whether the query is kept. Change Rows per page after a search and confirm
+      Total is still correct.
+  13. Sorting: click the Business Name header, choose Asc then Desc. Repeat for
+      Email, Created By, Created At and Status. Note whether the order visibly
+      changes for owner/status, then sort again on page 2.
+  14. Selection: tick one row -> "1 of 20 rows selected"; tick the header ->
+      "20 of 20"; untick -> "0 of 20". Select a row, go to page 2, and note
+      that the selection resets. Repeat after a search.
+  15. Add: the arrow beside Add opens Import. Create Account shows the title and
+      the red * on Business Name; the X and Esc close it. Spaces-only, 300+
+      character and script-like names are handled safely. Emails without @ and
+      ending with @ show "Invalid email format"; note that the app accepts a@b
+      and how spaces around the email are handled. Do not press Enter (it
+      creates a record). Duplicate name/email is checked by hand. Create one
+      unique `PW` account, confirm it in the list and Total +1, then remove it.
+  16. Export: open it and compare "(N records total)" with Total. CSV/Excel
+      start disabled with "Select at least one field". Tick one field -> "1 of
+      19"; Select All -> "19 of 19"; untick -> "0 of 19". Scroll to Shared With,
+      Created At, Updated At. Current Page is default; All Records changes the
+      summary to "N rows (all records) will be exported". Selected (0) is
+      disabled until two rows are ticked. Export CSV and Excel and check the
+      `.csv`/`.xlsx` file names. Close with X and Esc.
+  17. View: List is selected by default; Card replaces the table and each card
+      shows the name, status, email, owner, "Updated ... ago" and Open. Open a
+      card, then return to List. Untick Email to hide the column and tick it to
+      restore. Filter "Search fields..." and check "No fields found". Column
+      dragging is manual-only in this build. Refresh and note which layout and
+      columns persist.
+  18. Pagination: open Rows per page and check 20/30/40/50. Choose 50 -> more
+      rows and fewer pages. Use the last-page button; Next is disabled there.
+      Previous goes back one page. The last page has no more rows than the page
+      size, and Total fits the page count × page size.
+  19. Row menu: View/Edit/Delete, and note whether Delete is enabled. Esc and an
+      outside click close it. Edit with an invalid email -> "Invalid email
+      format" and Update disabled. Edit and save a new email, confirm it in the
+      list, then restore the old one. Clear the email and note the Update state,
+      then Cancel.
+  20. Drawer: check the name, status, email and owner in the header; the Status,
+      Created Via, Shared With and Owner boxes (shown uppercase); and Account
+      Information, Account Owner, Contact Information, Address Information,
+      Sharing, Status and Activity sections. Created At and Last Updated show
+      date and time. Close with X and Esc. Account Workspace opens
+      `/accounts/<id>`.
+  21. Workspace: check the title/status/profile and "0 contacts"; Details values
+      match the list; the back arrow returns to `/accounts`. Contacts shows "No
+      contacts linked yet"; Assign contacts opens "Assign to Contacts" with a
+      searchable combo; closing it keeps 0 contacts. Check Communication,
+      Appointments, Notes and Documents; Notes shows "No notes yet", Add New
+      Note and Search notes; Documents shows All/Internal/Sent/Received, "No
+      documents attached" and Add Document. The bottom bar shows Email, SMS,
+      WhatsApp and Call. Refresh keeps the account. A fake id shows the friendly
+      "Unnamed account" / Disabled page.
+  22. Session and quality: open `/accounts` without a session -> `/login`. Log
+      out, press Back, and confirm accounts are not shown. The sidebar
+      highlights Accounts; footer Documentation/Privacy/Terms and v1.1.1 are
+      visible. At 375px and 768px the page does not overflow. Mock a 500 on the
+      accounts API and confirm a friendly empty state. Reload and confirm there
+      are no console or page errors.
 
 ### SubAccount — Contacts — `01-SubAccount/tests/contacts.spec.js`
 
-- **Pages:** `/contacts` and `/contacts/import`
+- **Pages:** `/contacts`, `/contacts/import`, `/contacts/create?update=<id>`
 - **Command:** `npm.cmd run test:contacts -- --headed`
 - **Manual checks:**
   1. Open Contacts. Confirm All Contacts is selected and check the columns,
@@ -195,6 +261,56 @@ check by hand. The automated test does exactly these steps.
      Close and confirm no import history entry was added. Reopening in the
      same page keeps the draft in UAT. Refresh and reopen to confirm the
      wizard starts at step 1 and no CSV is selected at step 2.
+  9. Create a fake `pw-...` contact end to end (success toast, row appears,
+     Total +1), try the same email/phone again (currently accepted — known
+     bug), then edit and save a new first name and reopen to confirm it kept.
+  10. Filters: Email contains a fake email shows only that row; two Email
+      conditions under All match nothing, under Any match again; Reset all
+      restores. Sort Name Asc then Desc through the header menu.
+  11. Export: tick Name + Email, download CSV and Excel, check the file
+      headers and that your fake row is inside.
+  12. Row menu: Recalculate score and Territory Check show a result. In
+      Create Contact, choose an Account (watch Business Name) and step
+      Country -> State -> City. On Edit, open DND, switch a channel on,
+      save, reopen, and confirm it stayed on.
+  13. Select two fake rows and use Bulk actions -> Add a note; then check
+      View Bulk Action for the new history row and its status.
+  14. Delete a fake contact: it leaves All Contacts (Total drops) and shows
+      in Trash. Restore it (dialog -> Restore Contact) and confirm its
+      phone/city came back. Delete again, then in Trash select it ->
+      Delete selected contacts -> type DELETE -> Delete Contact; Cancel
+      first to prove the record stays.
+  15. Import: Upload -> CONTACT -> choose a generated 3-row CSV (check File
+      insights counts) -> Create Contact -> map any unmapped Phone column ->
+      Next -> Next -> Start Bulk Import. History row shows "processed" and
+      the 3 contacts appear in All Contacts. Wrong file type, empty CSV and
+      a >50MB file are rejected at Step 2; closing mid-wizard imports nothing.
+  16. Detail: row menu View opens Contact Details (check email, phone,
+      address, Lead Score); Edit opens the update page (Save changes).
+      On Edit, check the Actions tab (tags/users), Notes tab, and DND tab.
+  17. Update Contact page (name click / Edit Contact / Card "Open profile"):
+      check the header (Back to contacts, Cancel, Save changes), profile and
+      engagement cards (Lead Score, breakdown), All Fields sections and the
+      field search, DND switches, and the Actions panel (Tags & User,
+      Opportunities, Workflows) with its badges. Open each right-panel tab:
+      Communication (timeline + Email/SMS/WhatsApp/Call composers),
+      Appointments, Notes, Tasks, Documents. Check Create Opportunity, Add
+      Event and Create Task dialogs (contact prefilled in Create Task only),
+      Cancel them, and confirm Create/Save stays disabled until a change.
+      For U17, reopen Create Task, confirm the cancelled draft was cleared,
+      and create a uniquely named test task with an assignee and due date.
+      Wait for the dialog to close, verify the task and count on the contact,
+      then find its exact title in Tasks. Move only that test task to Trash,
+      reopen the contact, and verify the task count returns to zero.
+      Known bugs: empty Timezone still saves; Create Opportunity does not
+      prefill the contact; the Tasks count says "1 tasks".
+  18. Robustness: switch to Card view, hide the Email column, set Rows per
+      page 50, refresh and note what persisted, then restore List/20.
+      Check 375px and 768px widths, press Esc in dialogs, and click the
+      circled "i" (Page information) next to All Contacts for help text.
+     Optional permission checks need FRANMANTRA_VIEWER_* env vars; without
+     them those tests skip. The manual guide in contacts.spec.js lists
+     which steps each automated test mirrors.
 
 ### Workflow — `workflow.spec.js`
 
@@ -221,11 +337,77 @@ check by hand. The automated test does exactly these steps.
       enables; Cancel does nothing.
   11. Workflow Settings tab shows Pause Workflow, Add Dates, Save.
   12. Trash tab has its own columns (Name, Description, Deleted At, Actions).
-  13. Row menu → Edit Stages: opens the workflow editor at
-      `/workflow/editor/...`. Wait for Save changes, click Auto Layout to make
-      an unsaved builder change, then click Back to workflows → confirm "Leave
-      without saving?" → Leave Without Saving.
+  13. Row menu → Edit Stages: verify the editor title matches the selected
+      workflow and the header shows disabled Saved. Add Create or Update
+      Contact as a draft action and close its panel. Verify Save changes is
+      visible. Choose Back to workflows and Leave Without Saving. Reopen
+      the same workflow and confirm the temporary action is gone and the
+      header shows disabled Saved again.
   14. Refresh — Workflow stays.
+  15. Check table totals, selection, pagination and Name sorting. Inspect the
+      View column chooser. Wait for rows to load and compare the count, names
+      and statuses with Card view. Inspect Export field selection, then restore
+      List with all columns checked. Close Export without downloading.
+  16. Inspect template details and search, add and remove an empty pause row,
+      and check the Trash toolbar, tab breadcrumbs and row actions menu.
+  17. Inspect the full Workflow details panel and its Settings and Execution
+      Logs shortcuts. Check the Builder, Settings and Execution Logs tabs.
+  18. In Builder, open the plus on the trigger path. Inspect the Contacts and
+      Core lists in order. Try a junk search in Contacts and clear it.
+  19. Open each Contacts and Core action as a draft. Check its default fields,
+      Save state and applicable dropdown choices. Browse Account fields from
+      the Add Task Title picker. Add and remove empty contact fields or a
+      Webhook header in the draft.
+  20. Inspect Remove All Tags and Delay's Advanced Window. Check retry and
+      custom failure handling on Add to Workflow and Delay. Return draft
+      switches to their initial states. Cancel the panel, or check the X on a
+      separate draft, then use Back to workflows and Leave Without Saving when
+      prompted.
+
+  21. In the Opportunity picker, verify the four actions and the displayed
+      spelling "Create Opporunity". Check each action's defaults, dropdowns,
+      and Save state. Flip and restore the draft-only switches. In Update
+      Opportunity, check error handling and select an available pipeline in the
+      draft to reveal Opportunity Details and Add New Field. Cancel and
+      leave without saving.
+  22. Open Communication from the plus on the trigger path. Inspect Send Email,
+      Send SMS, and Internal Notification. Verify the empty email body shows
+      "Write your message here". Check the email toolbar, signature marker,
+      empty-body counters, SMS estimate, and attachment controls. Browse
+      template and merge-field options without selecting a template, inserting a
+      field, or opening an upload or file selection.
+  23. In an Internal Notification draft, inspect each Type and User Type option.
+      Record which labels, required markers, hints and defaults change, and
+      whether Save is disabled. Restore both defaults. Inspect retry and
+      custom failure handling in Send SMS and Internal Notification, then
+      restore both toggles. Cancel each draft and leave without saving.
+
+  24. Open Workflow AI from the plus on the trigger path. Inspect Translate
+      Content and Summarize Text, required markers, optional summary length,
+      and the Account and Custom Value groups in the merge-field picker.
+  25. In a Translate Content draft, check Save with fields empty and with
+      fake single-letter values. Try zzz as the source language and inspect
+      validation without saving. Inspect and restore the error-handling
+      switches in both AI actions. Cancel and leave without saving.
+
+  26. Open WhatsApp from the trigger-path plus. Inspect Send WhatsApp Template,
+      the required markers, the Language Code value and placeholder, and the
+      number and template choices. Browse the Account and Custom Value merge
+      fields without inserting one. Inspect the preview-area icon and identify
+      its accessible name and behavior before automating a click.
+  27. If an approved template is available, select it in the draft and
+      inspect the preview, language, new fields, and Save state. Try zzz in
+      Language Code and inspect validation. Check both error-handling switches
+      and their hints, restore the defaults, Cancel, and leave without saving.
+
+  28. Close the action picker with Escape without selecting an action.
+      Confirm the canvas stays in Builder and the editor still shows Saved.
+  29. In Execution Logs, check the status filter choices, select Failed,
+      and search for a generated non-matching value. Verify "No failed workflow
+      executions match your search criteria." Clear the search and restore All Status.
+  30. Note the contact switches, sender fields, and timezone in Settings.
+      Switch to Builder and back. Verify the values and disabled Save state.
+
 
 ### Pipeline — `pipeline.spec.js`
 
@@ -239,23 +421,112 @@ check by hand. The automated test does exactly these steps.
      builder with "Combine filters with:", Select field, Apply Filter disabled.
   4. Sort dialog: fields Opportunity name, Opportunity value, Probability,
      Close date, Status, Created date, Updated date; Ascending/Descending.
-  5. Click the **Pipeline** tab → pipeline list. Columns Name, Description,
-     Published, Created At, Updated At. Toolbar Search, Add, Export, View,
-     Rows per page.
-  6. Search an existing pipeline name; search junk → "No records found"; clear.
-  7. View → switch List/Card, then restore List.
-  8. Add → menu From Scratch / Using Template.
-  9. Add → From Scratch: Create Pipeline (name, description, Flow Direction,
-     Publish Status switch, color options, Create). Add stage → "Stage name is
-     required". Cancel and reopen — fields empty.
-  10. Add → Using Template: Pipeline Templates library with search, filter,
-      Use template; Close.
-  11. Row menu → View: read-only Pipeline Settings Details (Configuration &
+  5. Smart views: "Saved views" + "All Opportunities" (pressed). Choosing a
+     different pipeline in the selector changes the selected value.
+  6. Board/list toggle (two icons top right): with the grid icon the board shows
+     "No pipeline data available" on an empty pipeline; with the list icon the
+     toolbar shows Search records..., Filters, Sort, Export, View.
+  7. Opportunity board stages: name, amount, "N deals", collapse/expand icon and
+      add icon. "N deals" equals the number of cards; the stage amount equals the
+      sum of its card amounts. An empty stage shows "No opportunities here yet"
+      with the helper text and Add opportunity.
+  8. Opportunity card: drag handle, title, edit pencil, contact, amount, %, close
+      date and the six action icons. Search by the card title; junk search hides
+      every card; clearing brings them back. Never drag or open an action icon.
+  9. Add opportunity inline form: Contact, Opportunity Name *, Email, Phone,
+      Expected Revenue, Close Date, Create/Cancel/Close. Clearing the name marks
+      it aria-invalid. Closing the form creates no card.
+  10. Opportunity list columns: Opportunity Name, Contact, Stage, Opportunity
+     Value, Status (+ Tags, Actions). Empty list shows "No records found" and
+     "There is nothing to display here yet."
+  11. Opportunity list details: "Total N" badge, "0 of N rows selected." footer,
+      one row → 1 of N, header checkbox → N of N (untick again). Every list stage
+      also exists on the board. Search with junk → "No records found". Name
+      header menu sorts Asc then Desc. Row menu shows Actions, View, Edit.
+  12. Opportunity filters: "No filters applied" → Add your first filter →
+      Combine filters with: AND, Select field, Operator, value, Remove filter,
+      Add Filter, Apply Filter disabled until a value. Contains → "Filters 1" and
+      Save view appear; rows match. Junk value → "No records found". Removing the
+      filter restores the rows and hides Save view.
+  13. View menu (Opportunity list): "Change layout" (List/Card) and "Show and
+     reorder columns" with a "Search fields..." box and the six column
+     checkboxes. Untick Tags → column disappears; tick again to restore.
+     Typing "Stage" in Search fields... leaves only Stage.
+  14. Sort dialog field search: "Close" leaves only "Close date"; clearing
+     restores all seven fields. Picking "Probability" closes the popover and the
+     toolbar button takes the sort name (Direction becomes enabled).
+  15. Refresh Opportunity after switching pipelines. Check the selector shows a name and restore the original pipeline.
+  16. Save Smart List (appears after a filter): title, subtitle, focused
+      "List name" (Save disabled until typed, 80-character cap), "Selected
+      pipelines" with the pipeline chip and Remove button, pipeline dropdown with
+      every pipeline, "All pipelines" helper, Filters summary, Sort section
+      ("Current: No sorting", Sort field, disabled Ascending; fields and
+      Ascending/Descending once Probability is chosen) and the footer note.
+      Cancel, Escape and X add no view tab and leave the preview filter in place.
+      After Cancel, reopen to check an empty name and Selected pipelines.
+      Remove the preview filter and verify Save view disappears.
+  17. Opportunity Export. Compare the total with the toolbar and count the
+      field checkboxes. Verify the main, Contact and Current Stage labels.
+      Tick Opportunity Name, scroll to the last field and verify the footer
+      shows the current page row count. Untick and verify the warning and both
+      disabled buttons. Select all, clear all, then compare Current Page and
+      All Records. Close, select one row and reopen to verify Selected (1).
+      Press Escape, untick the row and reopen to check no fields remain ticked.
+      Never click an export button.
+  18. Click the **Pipeline** tab → pipeline list. Columns Name, Description,
+      Published, Created At, Updated At. Toolbar Search, Add, Export, View,
+      Rows per page.
+  19. Search an existing pipeline name; search junk → "No records found"; clear.
+  20. View → switch List/Card, then restore List. Remembered card layout is
+      normalised to List before column checks.
+  21. Add → menu From Scratch / Using Template.
+  22. Row menu → View: read-only Pipeline Settings Details (Configuration &
       Status, Access & Privacy, Edit Pipeline).
-  12. Row menu → Edit: current name shown; change then Cancel; reopen shows
+  23. Row menu → Edit: current name shown; change then Cancel; reopen shows
       original.
-  13. Trash tab columns: Name, Description, Deleted At, Last Updated, Actions.
-  14. Refresh — Pipeline stays.
+  24. Card layout: PIPELINE label, title, Published/Draft badge, "N stages",
+      "Unassigned", "Updated ... ago" and "Open pipeline" on every card.
+  25. "Total N" badge equals the visible rows (single page). Row checkbox →
+      "1 of N rows selected."; header checkbox → "N of N rows selected."
+      (untick again). Rows per page 20 with 20/30/40/50 in the dropdown.
+      Column header sort by Name, row menu only View/Edit, and "Open pipeline"
+      opens the read-only details.
+  26. Add → From Scratch. Enter a draft name, clear it and leave the field.
+      Check that it is invalid without clicking Create. Publish Status starts
+      off. Toggle it in the draft only, cancel and check that it resets.
+      Inspect both flow directions and all three display colours. Add a stage,
+      inspect its remove control without clicking it, cancel and reopen to
+      verify the empty state. Add three named stages and inspect their colours.
+      Close retains the draft in this build. Cancel clears the name and stages.
+  27. Draft flow. Open Pipeline → Add → From Scratch. Enter a unique PW name,
+      a description and three stages (New, Qualified, Won). Cancel and reopen.
+      Verify the name, description and stages reset. Cancel again. On Opportunity,
+      choose an existing pipeline with a stage. A cancelled pipeline is unavailable.
+      Use the stage plus, enter a unique PW opportunity name and test revenue,
+      then cancel. Reopen, check both fields reset and cancel again. The card
+      count must stay unchanged. Never click Create.
+  28. Add → Using Template: Pipeline Templates library. Card shows Global,
+      Stages and Status; details panel shows Template name, Description,
+      Library, Last updated, Pipeline, Type, Published, Stages, Stage names,
+      Tags. STAGES equals the comma count of STAGE NAMES. Search by name, junk
+      search → "No templates found", "All tags" dropdown, the copy explanation
+      text and an enabled (never clicked) Use template button.
+  29. Export dialog: "Select Fields to Export", "(N records total)", 14 fields,
+      "Select All Fields (0/14 selected)", "Select at least one field." and both
+      export buttons disabled. One field → 1/14 and enabled; Select All →
+      14/14. Scope Selected / Current Page / All Records changes the footer
+      between "rows (current page)" and "rows (all records)". Close only.
+      Tick Name, press Escape and reopen to verify all ticks reset.
+  30. Trash tab columns: Name, Description, Deleted At, Last Updated, Actions
+      (+ header checkbox), "Total N" matching the rows, one restore icon per
+      row. Card layout shows a red Deleted badge plus Restore/Delete icons
+      (never clicked). Trash search, Trash export and Trash View menu.
+  31. Refresh — Pipeline stays.
+  32. Tab switching sets `mainTab=pipeline` / `mainTab=trash`; Opportunity has
+      no `mainTab`. Breadcrumb "Pipeline" on every tab, active sidebar link,
+      direct `?mainTab=pipeline` URL and second-factor prompt if shown. From
+      Opportunity, open Pipeline and wait for the list to load. Press browser
+      Back. Verify Opportunity is selected and its panel appears without a reload.
 
 ### Tasks — `tasks.spec.js`
 
@@ -278,6 +549,25 @@ check by hand. The automated test does exactly these steps.
      the task.
   8. Trash tab columns: Title, Description, Deleted At, Actions.
   9. Refresh — Tasks stays.
+  10. Export → "Select Fields to Export": "0 of 35 fields selected" +
+      "Select at least one field."; Export CSV/Excel disabled until a field is
+      ticked; Select All Fields shows 35/35; close without exporting.
+  11. Add Tasks → Create Task with empty form, then Title only: stars on
+      Title/Contacts/Assigned to/Due date, dialog stays open with validation
+      errors; Cancel.
+  12. Create Task → turn on Recurring task: "Repeats every" (1) Day(s),
+      "Ends on" Never/On/After, overdue checkbox; options vanish when off.
+  13. View → Card: cards show TASK, title, status badge, PRIORITY, DUE DATE,
+      "Open task", "Updated ... ago"; count equals Total; open one, close,
+      back to List.
+  14. Row menu → View: ASSIGNMENTS & CONTACT, SCHEDULE, ACTIVITY sections and
+      all labels (Assigned To … Last Updated) plus the priority badge.
+  15. Status column only Pending/Upcoming/Overdue (past due = Overdue);
+      Recurring only Enable/Disable.
+  16. Bug checks: Due date same day in list, View and Edit (TC-17); Trash
+      Total matches its table rows (TC-18).
+  17. Tick row 1, header checkbox, untick: "0 of N" → "1 of N" → all → "0 of N".
+  18. Pagination: 20 rows per page, "Page 1 of N", First/Previous disabled.
 
 ### Calendar — `calendar.spec.js`
 

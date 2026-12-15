@@ -35,4 +35,30 @@ module.exports = {
   // End of the replacement email used in the edit test. Rule: must start with @.
   // You can change this domain.
   editedEmailDomain: '@example.com',
+
+  // Prefix for the one real test account that is created and then cleaned up.
+  // A random UUID is added after it so the name is unique.
+  createNamePrefix: 'PW account',
+
+  // Start of the email for the real test account. A random UUID is added after it.
+  // You can change this prefix, but keep the @ part below.
+  createdEmailPrefix: 'pw-account-',
+
+  // End of the email for the real test account. Rule: must start with @.
+  createdEmailDomain: '@example.com',
+
+  // A business name longer than 300 characters. The form must not crash on it.
+  longBusinessName: `PW long ${'x'.repeat(310)}`,
+
+  // Script-like text used to check that the form does not execute markup.
+  scriptBusinessName: '<script>alert("pw")</script> PW safe',
+
+  // Fake account id used to check the friendly "account not found" workspace.
+  fakeAccountId: '000000000000000000000000',
+
+  // A valid email used when checking that spaces around the value are handled.
+  spacedEmail: ' a@example.com ',
+
+  // An email without a dot in the domain. The app may accept it, so the test notes it.
+  shortDomainEmail: 'a@b',
 };
