@@ -1,4 +1,4 @@
-# franmantra-crm-playwright-tests
+# Franmantra-test-
 
 Playwright tests for FranMantra CRM UAT.
 
